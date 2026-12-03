@@ -1,0 +1,65 @@
+{
+  "network_name": "policyvault_boundary_network",
+  "profile_version": "0.3",
+  "front_agent": "policyvault_front_guard",
+  "llm_config": {
+    "model_name": "visitor-byok-router",
+    "visitor_byok_supported": true
+  },
+  "circuit_breaker": {
+    "maxDepth": 5,
+    "maxSteps": 20,
+    "maxTokens": 50000,
+    "maxCrossOriginHops": 4,
+    "timeoutMs": 12000
+  },
+  "agents": [
+    {
+      "name": "policyvault_front_guard",
+      "instructions": "Enforce default-deny sly_data scrubbing, verify hash-chained cross-origin consent grants, and isolate visitor BYOK handles inside browser memory.",
+      "tools": ["triage_planner_peer", "catalog_partner_peer"],
+      "allow": {
+        "to_downstream": {
+          "sly_data": {
+            "sly_ctx_alpha": true,
+            "locale": true,
+            "requestTier": true,
+            "orderStatus": true
+          }
+        },
+        "from_downstream": {
+          "sly_data": {
+            "catalogRegion": true,
+            "tierCode": true
+          }
+        }
+      }
+    },
+    {
+      "name": "triage_planner_peer",
+      "instructions": "Classify enterprise lookup intent using only scoped sly_data context without touching protected credentials or patient PII.",
+      "tools": ["catalog_partner_peer"],
+      "allow": {
+        "to_downstream": {
+          "sly_data": {
+            "catalogRegion": true,
+            "orderStatus": true,
+            "internal_tier_code": "tierCode"
+          }
+        }
+      }
+    },
+    {
+      "name": "catalog_partner_peer",
+      "instructions": "Return regional catalog availability and masked order status under bounded depth and token circuit-breakers.",
+      "allow": {
+        "from_downstream": {
+          "sly_data": {
+            "orderStatus": true,
+            "catalogRegion": true
+          }
+        }
+      }
+    }
+  ]
+}

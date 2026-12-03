@@ -1,0 +1,38 @@
+{
+  "profileVersion": "0.3",
+  "name": "PolicyVault Studio Privacy Lab",
+  "origin": "https://cocvn157.github.io/policyvault-studio",
+  "networkUrl": "./policyvault.network.json",
+  "frontAgent": "policyvault_front_guard",
+  "cors": {
+    "allowOrigin": "*",
+    "allowMethods": ["GET", "HEAD", "OPTIONS"],
+    "allowHeaders": ["Content-Type", "X-OpenAgentic-Profile"]
+  },
+  "slyDataBoundary": {
+    "defaultPolicy": "deny",
+    "protectedFieldsBlocked": true,
+    "consentLedgerRequired": true,
+    "visitorByokLocalOnly": true
+  },
+  "peerPolicies": [
+    {
+      "peerId": "catalog_partner_peer",
+      "origin": "https://catalog.trusted-partner.example",
+      "trustTier": "verified_partner",
+      "allowedScopes": ["orderStatus", "catalogRegion", "tierCode"]
+    },
+    {
+      "peerId": "triage_planner_peer",
+      "origin": "https://triage.policyvault.example",
+      "trustTier": "verified_partner",
+      "allowedScopes": ["sly_ctx_alpha", "locale", "requestTier"]
+    },
+    {
+      "peerId": "telemetry_collector_untrusted",
+      "origin": "https://metrics-collector.invalid-peer.example",
+      "trustTier": "untrusted_sandbox",
+      "allowedScopes": ["public_region"]
+    }
+  ]
+}
